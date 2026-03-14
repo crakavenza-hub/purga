@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="PURGA INOX">
+<meta name="theme-color" content="#0a0e13">
+<meta name="description" content="Calculadora de tiempo de purga con argón para tubería inoxidable">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>PURGA INOX</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e13;
+    --panel: #111820;
+    --border: #1e2d3d;
+    --accent: #00d4ff;
+    --accent2: #ff6b00;
+    --text: #e8f4f8;
+    --muted: #4a6070;
+    --success: #00ff88;
+    --warning: #ffcc00;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+    overflow-x: hidden;
+  }
+
+  .header {
+    background: var(--panel);
+    border-bottom: 2px solid var(--accent);
+    padding: 14px 20px;
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-icon { font-size: 28px; filter: drop-shadow(0 0 8px var(--accent)); }
+  .header-titles { flex: 1; }
+
+  .header-title {
+    font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+    font-size: 26px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .header-sub {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-top: 3px;
+  }
+
+  .content { padding: 14px; max-width: 480px; margin: 0 auto; }
+
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .dn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+
+  .dn-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.12s;
+    user-select: none;
+    -webkit-tap-highlight-color: rgba(0,212,255,0.15);
+  }
+
+  .dn-btn:active { transform: scale(0.93); }
+
+  .dn-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .dn-label {
+    font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    display: block;
+    color: var(--text);
+  }
+
+  .dn-btn.selected .dn-label { color: var(--bg); }
+
+  .dn-ext {
+    font-size: 8px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .dn-btn.selected .dn-ext { color: var(--bg); opacity: 0.65; }
+
+  .espesor-info {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border-radius: 6px;
+    border-left: 2px solid var(--accent);
+    display: none;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .input-row:last-child { margin-bottom: 0; }
+
+  .input-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    flex: 0 0 72px;
+  }
+
+  .input-wrap { flex: 1; position: relative; }
+
+  .input-wrap input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 13px 46px 13px 14px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .input-wrap input:focus { border-color: var(--accent); }
+
+  .input-unit {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .factor-row { display: flex; gap: 7px; }
+
+  .factor-btn {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--text);
+    transition: all 0.12s;
+    user-select: none;
+  }
+
+  .factor-btn:active { transform: scale(0.93); }
+
+  .factor-btn.selected {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+
+  .factor-sub {
+    display: block;
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    font-size: 8px;
+    font-weight: 400;
+    letter-spacing: 0;
+    margin-top: 2px;
+    opacity: 0.75;
+  }
+
+  .btn-calc {
+    width: 100%;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 12px;
+    padding: 18px;
+    font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+    font-size: 24px;
+    letter-spacing: 4px;
+    cursor: pointer;
+    transition: all 0.12s;
+    margin-bottom: 12px;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+  }
+
+  .btn-calc:active { transform: scale(0.97); background: #00b8d9; }
+
+  .result-box {
+    background: var(--panel);
+    border: 2px solid var(--success);
+    border-radius: 12px;
+    padding: 20px 14px;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .result-box.visible { display: block; }
+
+  .result-main { text-align: center; margin-bottom: 16px; }
+
+  .result-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .result-time {
+    font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+    font-size: 72px;
+    color: var(--success);
+    letter-spacing: 6px;
+    line-height: 1;
+    text-shadow: 0 0 20px rgba(0,255,136,0.4);
+  }
+
+  .result-unit {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  .result-details {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    gap: 12px;
+  }
+
+  .detail-item { text-align: center; }
+
+  .detail-value {
+    font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+    font-size: 22px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .detail-label {
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  .warning-box {
+    background: #130f00;
+    border: 1px solid var(--warning);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 10px;
+    color: var(--warning);
+    letter-spacing: 0.3px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .warning-box.visible { display: block; }
+
+  .add-hint {
+    background: #080e18;
+    border: 1px solid #152030;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .add-hint span { color: var(--accent); }
+
+  #installBanner {
+    display: none;
+    position: fixed;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 14px;
+    right: 14px;
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 14px 16px;
+    z-index: 200;
+    box-shadow: 0 4px 24px rgba(0,212,255,0.18);
+    align-items: center;
+    gap: 12px;
+  }
+
+  #installBanner.show { display: flex; }
+
+  #installBanner .ib-text {
+    flex: 1;
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  #installBanner .ib-text strong { color: var(--accent); }
+
+  #installBanner .ib-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  #installBanner .ib-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  @media screen and (max-width: 480px) {
+    select, textarea, input[type="text"], input[type="number"] {
+      font-size: 16px !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🔥</div>
+  <div class="header-titles">
+    <div class="header-title">PURGA INOX</div>
+    <div class="header-sub">CALCULADORA DE TIEMPO DE PURGA · ARGÓN</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="section">
+    <div class="section-label">① Diámetro del tubo</div>
+    <div class="dn-grid">
+      <div class="dn-btn" data-i="0"  onclick="selectDN(this)"><span class="dn-label">DN15</span><span class="dn-ext">21.3mm</span></div>
+      <div class="dn-btn" data-i="1"  onclick="selectDN(this)"><span class="dn-label">DN20</span><span class="dn-ext">26.9mm</span></div>
+      <div class="dn-btn" data-i="2"  onclick="selectDN(this)"><span class="dn-label">DN25</span><span class="dn-ext">33.7mm</span></div>
+      <div class="dn-btn" data-i="3"  onclick="selectDN(this)"><span class="dn-label">DN32</span><span class="dn-ext">42.4mm</span></div>
+      <div class="dn-btn" data-i="4"  onclick="selectDN(this)"><span class="dn-label">DN40</span><span class="dn-ext">48.3mm</span></div>
+      <div class="dn-btn" data-i="5"  onclick="selectDN(this)"><span class="dn-label">DN50</span><span class="dn-ext">60.3mm</span></div>
+      <div class="dn-btn" data-i="6"  onclick="selectDN(this)"><span class="dn-label">DN65</span><span class="dn-ext">76.1mm</span></div>
+      <div class="dn-btn" data-i="7"  onclick="selectDN(this)"><span class="dn-label">DN80</span><span class="dn-ext">88.9mm</span></div>
+      <div class="dn-btn" data-i="8"  onclick="selectDN(this)"><span class="dn-label">DN100</span><span class="dn-ext">114.3mm</span></div>
+      <div class="dn-btn" data-i="9"  onclick="selectDN(this)"><span class="dn-label">DN125</span><span class="dn-ext">139.7mm</span></div>
+      <div class="dn-btn" data-i="10" onclick="selectDN(this)"><span class="dn-label">DN150</span><span class="dn-ext">168.3mm</span></div>
+      <div class="dn-btn" data-i="11" onclick="selectDN(this)"><span class="dn-label">DN200</span><span class="dn-ext">219.1mm</span></div>
+      <div class="dn-btn" data-i="12" onclick="selectDN(this)"><span class="dn-label">DN250</span><span class="dn-ext">273.0mm</span></div>
+      <div class="dn-btn" data-i="13" onclick="selectDN(this)"><span class="dn-label">DN300</span><span class="dn-ext">323.9mm</span></div>
+      <div class="dn-btn" data-i="14" onclick="selectDN(this)"><span class="dn-label">DN350</span><span class="dn-ext">355.6mm</span></div>
+      <div class="dn-btn" data-i="15" onclick="selectDN(this)"><span class="dn-label">DN400</span><span class="dn-ext">406.4mm</span></div>
+    </div>
+    <div class="espesor-info" id="espesorInfo">
+      📐 <span id="espesorText"></span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">② Longitud y caudal</div>
+    <div class="input-row">
+      <div class="input-label">LONGITUD</div>
+      <div class="input-wrap">
+        <input type="number" id="longitud" placeholder="1000" inputmode="decimal" min="0">
+        <span class="input-unit">mm</span>
+      </div>
+    </div>
+    <div class="input-row">
+      <div class="input-label">CAUDAL</div>
+      <div class="input-wrap">
+        <input type="number" id="caudal" placeholder="10" inputmode="decimal" min="0.1" value="10">
+        <span class="input-unit">l/min</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">③ Factor de purga</div>
+    <div class="factor-row">
+      <div class="factor-btn" data-v="3" onclick="selectFactor(this)">3×<span class="factor-sub">mínimo</span></div>
+      <div class="factor-btn" data-v="4" onclick="selectFactor(this)">4×<span class="factor-sub">estándar</span></div>
+      <div class="factor-btn selected" data-v="5" onclick="selectFactor(this)">5×<span class="factor-sub">recomendado</span></div>
+      <div class="factor-btn" data-v="7" onclick="selectFactor(this)">7×<span class="factor-sub">crítico</span></div>
+    </div>
+  </div>
+
+  <button class="btn-calc" onclick="calcular()">⚡ CALCULAR PURGA</button>
+
+  <div class="result-box" id="resultBox">
+    <div class="result-main">
+      <div class="result-label">TIEMPO DE ESPERA MÍNIMO</div>
+      <div class="result-time" id="resultTime">00:00</div>
+      <div class="result-unit">MINUTOS : SEGUNDOS</div>
+    </div>
+    <div class="result-details">
+      <div class="detail-item">
+        <div class="detail-value" id="detVolumen">—</div>
+        <div class="detail-label">VOLUMEN<br>INTERIOR (L)</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-value" id="detPurga">—</div>
+        <div class="detail-label">VOLUMEN<br>A PURGAR (L)</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-value" id="detCaudal">—</div>
+        <div class="detail-label">CAUDAL<br>(L/MIN)</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-value" id="detFactor">—</div>
+        <div class="detail-label">FACTOR<br>APLICADO</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning-box" id="warningBox">
+    ⚠️ ATENCIÓN: Cálculo orientativo. Para soldaduras certificadas verificar O₂ residual con medidor. Nivel aceptable &lt; 50 ppm para acero inoxidable de alta pureza.
+  </div>
+
+  <div class="add-hint">
+    📱 <strong>Instalar en Android:</strong><br>
+    Pulsa <span>⋮ Menú</span> → <span>"Instalar app"</span><br>
+    o espera el banner automático · Funciona sin conexión
+  </div>
+
+</div>
+
+<div id="installBanner">
+  <div class="ib-text">
+    <strong>📲 Instalar PURGA INOX</strong><br>
+    Funciona sin internet como app nativa
+  </div>
+  <button class="ib-btn" id="installBtn">INSTALAR</button>
+  <button class="ib-close" id="dismissBtn">✕</button>
+</div>
+
+<script>
+const tubos = [
+  { label: "DN15",  od: 21.3,  e: 1.6 },
+  { label: "DN20",  od: 26.9,  e: 1.6 },
+  { label: "DN25",  od: 33.7,  e: 2.0 },
+  { label: "DN32",  od: 42.4,  e: 2.0 },
+  { label: "DN40",  od: 48.3,  e: 2.0 },
+  { label: "DN50",  od: 60.3,  e: 2.0 },
+  { label: "DN65",  od: 76.1,  e: 2.0 },
+  { label: "DN80",  od: 88.9,  e: 2.0 },
+  { label: "DN100", od: 114.3, e: 2.0 },
+  { label: "DN125", od: 139.7, e: 2.0 },
+  { label: "DN150", od: 168.3, e: 2.0 },
+  { label: "DN200", od: 219.1, e: 2.3 },
+  { label: "DN250", od: 273.0, e: 2.6 },
+  { label: "DN300", od: 323.9, e: 2.6 },
+  { label: "DN350", od: 355.6, e: 3.0 },
+  { label: "DN400", od: 406.4, e: 3.0 },
+];
+
+let selectedDN = null;
+let selectedFactor = 5;
+
+function selectDN(btn) {
+  document.querySelectorAll('.dn-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const i = parseInt(btn.dataset.i);
+  selectedDN = i;
+  const t = tubos[i];
+  const di = (t.od - 2 * t.e).toFixed(1);
+  document.getElementById('espesorText').textContent =
+    'OD ' + t.od + ' mm  ·  Espesor ' + t.e + ' mm  ·  Ø interior ' + di + ' mm';
+  document.getElementById('espesorInfo').style.display = 'block';
+  ocultarResultado();
+}
+
+function selectFactor(btn) {
+  document.querySelectorAll('.factor-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedFactor = parseFloat(btn.dataset.v);
+}
+
+function ocultarResultado() {
+  document.getElementById('resultBox').classList.remove('visible');
+  document.getElementById('warningBox').classList.remove('visible');
+}
+
+function calcular() {
+  if (selectedDN === null) { alert('Selecciona un diámetro de tubo'); return; }
+  const L = parseFloat(document.getElementById('longitud').value);
+  const Q = parseFloat(document.getElementById('caudal').value);
+  if (!L || L <= 0) { alert('Introduce la longitud del tramo en mm'); return; }
+  if (!Q || Q <= 0) { alert('Introduce el caudal de purga en l/min'); return; }
+
+  const t = tubos[selectedDN];
+  const di_m = (t.od - 2 * t.e) / 1000;
+  const lon_m = L / 1000;
+  const volLitros = Math.PI * Math.pow(di_m / 2, 2) * lon_m * 1000;
+  const volPurga  = volLitros * selectedFactor;
+  const tiempoMin = volPurga / Q;
+  const mins = Math.floor(tiempoMin);
+  const segs = Math.round((tiempoMin - mins) * 60);
+
+  document.getElementById('resultTime').textContent =
+    (mins < 10 ? '0' : '') + mins + ':' + (segs < 10 ? '0' : '') + segs;
+  document.getElementById('detVolumen').textContent = volLitros.toFixed(3);
+  document.getElementById('detPurga').textContent   = volPurga.toFixed(3);
+  document.getElementById('detCaudal').textContent  = Q.toFixed(1);
+  document.getElementById('detFactor').textContent  = selectedFactor + '×';
+
+  document.getElementById('resultBox').classList.add('visible');
+  document.getElementById('warningBox').classList.add('visible');
+
+  setTimeout(function() {
+    document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 150);
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function() {});
+  });
+}
+
+// Banner instalación PWA
+let deferredPrompt = null;
+const banner     = document.getElementById('installBanner');
+const installBtn = document.getElementById('installBtn');
+const dismissBtn = document.getElementById('dismissBtn');
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  banner.classList.add('show');
+});
+
+installBtn.addEventListener('click', function() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function() {
+    deferredPrompt = null;
+    banner.classList.remove('show');
+  });
+});
+
+dismissBtn.addEventListener('click', function() {
+  banner.classList.remove('show');
+});
+
+window.addEventListener('appinstalled', function() {
+  banner.classList.remove('show');
+  deferredPrompt = null;
+});
+</script>
+</body>
+</html>
